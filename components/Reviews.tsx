@@ -21,7 +21,7 @@ export default function Reviews() {
       });
   }, []);
 
-  const renderStars = (rating) => {
+  const renderStars = (rating: number) => {
     return "★".repeat(rating) + "☆".repeat(5 - rating);
   };
 
