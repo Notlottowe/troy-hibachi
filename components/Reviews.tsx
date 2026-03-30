@@ -3,9 +3,23 @@
 
 import { useEffect, useState } from "react";
 
+// 1. Define an Interface so TypeScript understands the Review structure
+interface Review {
+  author_name: string;
+  text: string;
+  profile_photo_url?: string;
+  rating: number;
+}
+
+interface ApiResponse {
+  reviews: Review[];
+  rating: number;
+  totalReviews: number;
+}
+
 export default function Reviews() {
-  // We updated the state to hold our new overall rating data
-  const [data, setData] = useState({ reviews: [], rating: 0, totalReviews: 0 });
+  // 2. Give your state a proper type
+  const [data, setData] = useState<ApiResponse>({ reviews: [], rating: 0, totalReviews: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -22,7 +36,8 @@ export default function Reviews() {
   }, []);
 
   const renderStars = (rating: number) => {
-    return "★".repeat(rating) + "☆".repeat(5 - rating);
+    const r = Math.round(rating || 0);
+    return "★".repeat(r) + "☆".repeat(5 - r);
   };
 
   return (
@@ -31,44 +46,39 @@ export default function Reviews() {
         WHAT LOCAL SAY
       </div>
       
-      {/* New Header that shows off your Overall Rating */}
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
         <div className="text-4xl md:text-3xl font-bold leading-tight">
           Reviews
         </div>
         
         {!loading && data.rating > 0 && (
-          <div className="flex items-center gap-3px-6 py-3 rounded-full  w-fit">
+          <div className="flex items-center gap-3 px-6 py-3 rounded-full w-fit">
             <span className="text-2xl font-bold">{data.rating.toFixed(1)}</span>
+            {/* Added star rendering to the header for extra flair */}
+            <span className="text-[#D97036] ml-2">{renderStars(data.rating)}</span>
           </div>
         )}
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {loading ? (
-          <p className="text-gray-400">Loading reviews...try to refresh the page.</p>
+          <p className="text-gray-400">Loading reviews...</p>
         ) : data.reviews.length === 0 ? (
           <p className="text-gray-400">No reviews found.</p>
         ) : (
           data.reviews.map((review, index) => (
             <div key={index} className="bg-zinc-900 p-6 rounded-xl flex flex-col justify-between">
               <div>
-                
-                {/* Updated User Info Section with Profile Picture */}
                 <div className="flex items-center gap-3 mb-4">
                 {review.profile_photo_url ? (
                   <img 
                     src={review.profile_photo_url} 
                     alt={review.author_name} 
-                    style={{ width: '32px', height: '32px', minWidth: '32px', minHeight: '32px' }}
-                    className="rounded-full object-cover flex-shrink-0 mr-[10px]"
+                    className="w-8 h-8 rounded-full object-cover flex-shrink-0 mr-[10px]"
                     referrerPolicy="no-referrer" 
                   />
                 ) : (
-                  <div 
-                    style={{ width: '32px', height: '32px' }}
-                    className="rounded-full bg-zinc-800 border border-zinc-700 flex-shrink-0"
-                  ></div>
+                  <div className="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700 flex-shrink-0 mr-[10px]"></div>
                 )}
                 <span className="font-bold text-lg leading-none">{review.author_name}</span>
               </div>
